@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>หากฉันเกิดเป็นดอกบัว - MBTI Test</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root { 
+            --bg: #fdf2f8; --text: #303952; --pink: #f8a5c2; --blue: #63cdda; 
+            --glass: rgba(255, 255, 255, 0.95); --green: #2ecc71; --fact-bg: rgba(99, 205, 218, 0.08); --fact-border: #63cdda;
+            --soul-bg: #fff5f8; --soul-border: #ff7979; --worst-bg: rgba(231, 76, 60, 0.08); --worst-text: #e74c3c;
+            --card-shadow: rgba(0,0,0,0.1);
+        }
+        [data-theme="dark"] { 
+            --bg: #0f172a; --text: #f1f5f9; --pink: #f472b6; --blue: #38bdf8; 
+            --glass: rgba(30, 41, 59, 0.95); --fact-bg: rgba(56, 189, 248, 0.1); --fact-border: #38bdf8;
+            --soul-bg: rgba(244, 114, 182, 0.1); --soul-border: #f472b6;
+            --worst-bg: rgba(248, 113, 113, 0.1); --worst-text: #f87171;
+            --card-shadow: rgba(0,0,0,0.4);
+        }
+        * { box-sizing: border-box; transition: background 0.3s, color 0.3s; font-family: 'Kanit', 'Noto Sans JP', 'Noto Sans KR', sans-serif; }
+        body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; }
+        .main-container { display: grid; grid-template-columns: 1fr 380px; gap: 30px; width: 100%; max-width: 1200px; position: relative; }
+        @media (max-width: 1000px) { .main-container { grid-template-columns: 1fr; } }
+        
+        .card { background: var(--glass); border-radius: 40px; padding: 40px; text-align: center; box-shadow: 0 20px 50px var(--card-shadow); min-height: 580px; display: flex; flex-direction: column; justify-content: center; border: 1px solid rgba(255,255,255,0.05); position: relative; overflow: hidden; }
+        .fade { animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .back-arrow { position: absolute; top: 25px; left: 25px; background: rgba(128, 128, 128, 0.15); border: none; width: 45px; height: 45px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: var(--text); z-index: 10; transition: 0.2s; }
+        .back-arrow:hover { background: var(--pink); color: white; transform: scale(1.1); }
+        
+        .name-input { width: 100%; max-width: 300px; padding: 12px; border-radius: 15px; border: 2px solid var(--pink); background: transparent; color: var(--text); text-align: center; font-size: 1rem; margin: 0 auto 20px auto; outline: none; display: block; }
+        .option-btn { background: rgba(128, 128, 128, 0.1); border: 2px solid rgba(128, 128, 128, 0.2); padding: 18px; border-radius: 20px; width: 100%; margin-bottom: 12px; font-size: 1rem; text-align: left; color: var(--text); cursor: pointer; font-weight: 500; }
+        .option-btn:hover { background: var(--pink); color: white; border-color: var(--pink); transform: translateY(-2px); }
+        
+        .sidebar { display: flex; flex-direction: column; gap: 20px; }
+        .stat-card { background: var(--glass); border-radius: 30px; padding: 25px; box-shadow: 0 10px 30px var(--card-shadow); }
+        .live-dot { height: 10px; width: 10px; background-color: var(--green); border-radius: 50%; display: inline-block; margin-right: 8px; position: relative; }
+        .live-dot::after { content: ''; position: absolute; width: 100%; height: 100%; background: var(--green); border-radius: 50%; animation: pulse 1.5s infinite; left: 0; }
+        @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(2.5); opacity: 0; } }
+        
+        .rank-list { max-height: 500px; overflow-y: auto; padding-right: 10px; }
+        .rank-item { margin-bottom: 15px; }
+        .rank-info { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 5px; font-weight: 500; }
+        .bar-bg { background: rgba(128,128,128,0.2); height: 8px; border-radius: 10px; overflow: hidden; }
+        .bar-fill { background: linear-gradient(90deg, var(--pink), var(--blue)); height: 100%; }
+        
+        .controls { position: fixed; top: 20px; right: 20px; display: flex; gap: 10px; z-index: 1000; }
+        .ctrl-btn { border: 2px solid var(--pink); background: var(--glass); padding: 8px 15px; border-radius: 20px; color: var(--text); cursor: pointer; font-size: 0.8rem; font-weight: 600; }
+        .lotus-icon { font-size: 65px; margin: 10px 0; display: inline-block; }
+        .hidden { display: none !important; }
+        
+        #fact-box { background: var(--fact-bg); padding: 20px; border-radius: 20px; margin: 15px 0; border: 1.5px dashed var(--fact-border); text-align: left; position: relative; }
+        #label-fact { position: absolute; top: -10px; left: 15px; background: var(--fact-border); color: #000; padding: 2px 10px; border-radius: 5px; font-size: 0.65rem; font-weight: 800; }
+        .soulmate-box { background: var(--soul-bg); border: 2px solid var(--soul-border); border-radius: 25px; padding: 15px; margin-top: 15px; display: flex; align-items: center; gap: 15px; text-align: left; }
+        .worst-box { background: var(--worst-bg); padding: 12px; border-radius: 20px; border: 1px solid var(--worst-text); text-align: left; margin-top: 15px; }
+        .footer-credit { margin-top: 25px; font-size: 0.7rem; opacity: 0.4; letter-spacing: 1px; text-align: center; width: 100%; grid-column: 1 / -1; }
+    </style>
+</head>
+<body data-theme="light">
+    <div class="controls">
+        <button class="ctrl-btn" onclick="toggleTheme()">🌓 Theme</button>
+        <select class="ctrl-btn" onchange="setLang(this.value)" id="lang-select">
+            <option value="th">ภาษาไทย</option>
+            <option value="en">English</option>
+            <option value="kr">한국어</option>
+            <option value="jp">日本語</option>
+        </select>
+    </div>
+
+    <div class="main-container">
+        <div class="card" id="main-card">
+            <button id="back-btn" class="back-arrow hidden" onclick="goBack()">←</button>
+
+            <div id="start-screen" class="fade">
+                <div class="lotus-icon">🪷</div>
+                <h1 id="main-title" style="margin: 0;"></h1>
+                <p id="sub-text" style="margin-bottom: 25px;"></p>
+                <input type="text" id="user-name" class="name-input">
+                <button class="option-btn" style="text-align:center; background:var(--pink); color:white; border:none;" id="start-btn" onclick="start()"></button>
+            </div>
+
+            <div id="quiz-screen" class="hidden">
+                <p id="pg" style="color:var(--pink); font-weight:800; margin:0 0 15px 0; font-size: 1.2rem;"></p>
+                <h2 id="qt" style="margin-bottom: 30px; line-height:1.5; min-height: 80px;"></h2>
+                <div id="opts"></div>
+            </div>
+
+            <div id="result-screen" class="hidden">
+                <div id="capture" style="padding: 25px; border-radius: 35px; border: 4px solid var(--pink); background: var(--glass);">
+                    <div id="res-user" style="font-weight: 600; font-size: 0.9rem; opacity: 0.8;"></div>
+                    <div id="res-mbti" style="color:var(--blue); font-weight:800; letter-spacing:2px; margin-top: 5px;"></div>
+                    <h1 id="res-name" style="color:var(--pink); margin: 5px 0; font-size: 2rem;"></h1>
+                    <div class="lotus-icon" id="res-emo"></div>
+                    <div id="fact-box"><span id="label-fact"></span><div id="res-fact" style="font-size:0.85rem; line-height:1.5;"></div></div>
+                    <div class="soulmate-box">
+                        <div id="soul-emo" style="font-size: 2.5rem;"></div>
+                        <div><span style="background:var(--soul-border); color:white; padding:2px 8px; border-radius:8px; font-size:0.7rem; font-weight:700;" id="label-soul"></span><div id="soul-name" style="font-weight:700;"></div></div>
+                    </div>
+                    <div class="worst-box">
+                        <small id="label-worst" style="color:var(--worst-text); font-weight:800; font-size:0.7rem;"></small>
+                        <div id="val-worst" style="font-size:0.85rem; margin-top:4px;"></div>
+                    </div>
+                </div>
+                <button class="option-btn" style="text-align:center; background:var(--pink); color:white; border:none; margin-top:20px;" id="save-btn" onclick="save()"></button>
+                <button class="option-btn" style="text-align:center;" id="home-btn" onclick="goHome()"></button>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="stat-card">
+                <div style="display:flex; align-items:center; margin-bottom:5px;"><span class="live-dot"></span><h3 id="h-live" style="margin:0; font-size:0.9rem;"></h3></div>
+                <div style="font-size:2.2rem; font-weight:700; color:var(--blue);">4,312</div>
+            </div>
+            <div class="stat-card">
+                <h3 id="h-rank" style="color:var(--pink); margin:0 0 15px 0; border-bottom:2px solid var(--pink); padding-bottom:5px; font-size:1rem;"></h3>
+                <div class="rank-list" id="rank-content"></div>
+            </div>
+        </div>
+        <div class="footer-credit">Created by Sasaloth's</div>
+    </div>
+
+    <script>
+        let lang = 'th';
+        let step = 0; 
+        let history = []; 
+        let currentMBTI = '';
+        let uName = '';
+
+        const lotusData = {
+            INFJ: { th: "บัวหลวงปทุม", en: "Sacred Pink Lotus", kr: "신성한 핑크 연꽃", jp: "ハス (粉松球)", e: "🪷", p: 14.2, best: "ENFP", worst: "ESTP", 
+                f: { 
+                    th: "ใบของบัวหลวงมีคุณสมบัติ 'Lotus Effect' ผิวใบเป็นปุ่มจิ๋วจำนวนมากและเคลือบด้วยขี้ผึ้ง ช่วยให้น้ำม้วนตัวเป็นหยดกลมและพาสิ่งสกปรกออกไปได้เอง สื่อถึงความสะอาดบริสุทธิ์อย่างยั่งยืน", 
+                    en: "The leaves feature the 'Lotus Effect'—tiny microscopic structures and wax that repel water, causing it to roll off and carry dirt away, symbolizing self-purifying resilience.", 
+                    kr: "'연꽃 효과'라고 불리는 미세한 돌기와 왁스층 덕분에 물방울이 스며들지 않고 먼지를 씻어내며 스스로를 청결하게 유지하는 생물학적 특징이 있습니다.", 
+                    jp: "葉の表面には「ロータス効果」があり、微細な突起とワックス層が水を弾き、汚れを一緒に絡め取る自浄作用を持っています。" 
+                } 
+            },
+            INTJ: { th: "บัววิกตอเรีย (บัวกระด้ง)", en: "Victoria Amazonica", kr: "빅토리아 연꽃", jp: "オオニバス", e: "🍃", p: 12.5, best: "ENTP", worst: "ESFP", 
+                f: { 
+                    th: "มีโครงสร้างเส้นใบใต้ใบที่หนาและสานกันเป็นร่างแหอย่างเป็นระบบ ช่วยให้ใบขนาดใหญ่ (สูงสุด 3 เมตร) รับน้ำหนักได้มหาศาล และมีหนามแหลมคมปกป้องตัวเองจากสัตว์น้ำ", 
+                    en: "Has an intricate, structural ribbing system under its massive leaves (up to 3m) that provides immense buoyancy and strength, protected by sharp spines against predators.", 
+                    kr: "거대한 잎(최대 3m) 아래에는 그물망처럼 체계적이고 튼튼한 잎맥 구조가 있어 엄청난 무게를 견디며, 날카로운 가시로 자신을 방어합니다.", 
+                    jp: "巨大な葉（最大3m）の裏側には網目状の強固な葉脈構造があり、浮力を支えるとともに、鋭い棘で外敵から身を守る合理的な設計を持っています。" 
+                } 
+            },
+            INFP: { th: "บัวนิลุบล", en: "Blue Water Lily", kr: "푸른 수련", jp: "青い睡蓮", e: "💎", p: 13.8, best: "ENFJ", worst: "ESTJ", 
+                f: { 
+                    th: "มีกลิ่นหอมจากน้ำมันหอมระเหยที่ออกฤทธิ์ผ่อนคลาย และมีวงจรการบานที่สัมพันธ์กับแสงแดด (Diurnal) โดยจะบานรับแสงในตอนเช้าและจมลงใต้น้ำในตอนกลางคืนเพื่อพักผ่อน", 
+                    en: "Contains essential oils with relaxing properties. It follows a diurnal cycle, blooming to greet the morning sun and submerging at night to rest and recharge.", 
+                    kr: "진정 효과가 있는 아로마 성분을 함유하고 있으며, 아침 햇살에 피어났다가 밤이 되면 휴식을 위해 물속으로 들어가는 규칙적인 일주기성 생체 리듬을 가집니다.", 
+                    jp: "リラックス効果のある芳香成分を含み、朝の光とともに開花し、夜には休息のために水面下に潜るという独特の開花サイクルを持っています。" 
+                } 
+            },
+            ENFP: { th: "บัวฉลองขวัญ (King of Siam)", en: "King of Siam", kr: "킹 오브 시암", jp: "キング・オブ・サイアム", e: "✨", p: 11.2, best: "INFJ", worst: "ISTJ", 
+                f: { 
+                    th: "เป็นบัวลูกผสมฝีมือคนไทยที่มีโครโมโซมพิเศษ ทำให้มีกลีบดอกซ้อนกันจำนวนมากและมีสีม่วงเข้มคงที่ เป็นสายพันธุ์ที่มีความหลากหลายทางพันธุกรรมสูงและเติบโตได้รวดเร็ว", 
+                    en: "A Thai-bred hybrid with unique chromosomal traits, resulting in dense, multi-layered petals and stable deep-violet hues. It shows high genetic vitality and rapid growth.", 
+                    kr: "태국에서 개발된 교배종으로, 풍성한 겹꽃잎과 선명한 보라색을 유지하는 유전적 안정성과 매우 빠른 성장력을 가진 활기찬 품종입니다.", 
+                    jp: "タイで誕生した交配種で、幾重にも重なる花びらと安定した濃紫色を保つ独特の遺伝的特性を持ち、非常に強い生命力と成長スピードを誇ります。" 
+                } 
+            },
+            ISTJ: { th: "บัวจงกลนี", en: "Jongkolnee Lotus", kr: "종콜니 연꽃", jp: "ジョンコルニー", e: "🏵️", p: 10.4, best: "ESTJ", worst: "ENFP", 
+                f: { 
+                    th: "บัวพันธุ์เก่าแก่ที่สุดของไทย มีลักษณะทางพฤกษศาสตร์ที่หายากคือ 'ดอกไม่เคยหุบ' เมื่อบานแล้วจะบานค้างไว้นานหลายวัน สื่อถึงความมั่นคงและระเบียบวินัยตามธรรมชาติ", 
+                    en: "One of Thailand's oldest species with a rare trait: 'non-closing blooms.' Once open, they stay open for days, embodying natural stability and steadfastness.", 
+                    kr: "태국에서 가장 오래된 품종 중 하나로, 한 번 피면 며칠 동안 시들거나 닫히지 않고 그대로 유지되는 희귀한 특성을 가진 절제된 꽃입니다.", 
+                    jp: "タイ最古の品種の一つで、「一度開花すると閉じない」という珍しい生態を持ち、数日間咲き続けるその姿は自然界の規律と安定を象徴しています。" 
+                } 
+            },
+            ISFJ: { th: "บัวสัตตบงกช", en: "Roseum Plenum", kr: "사타봉콧 (장미 연꽃)", jp: "サッタボンコット", e: "🌸", p: 9.1, best: "ESFJ", worst: "ENTP", 
+                f: { 
+                    th: "มีกลีบดอกหนาและแข็งแรงกว่าบัวหลวงทั่วไป ช่วยปกป้องเกสรภายในได้ดีเยี่ยม มีระดับสารต้านอนุมูลอิสระสูงในกลีบดอก ซึ่งช่วยในการซ่อมแซมและปกป้องตัวเองจากมลภาวะ", 
+                    en: "Petals are thicker and hardier than typical lotuses, providing superior protection for the inner pollen. High in antioxidants, it naturally resists environmental stress.", 
+                    kr: "일반 연꽃보다 꽃잎이 두껍고 단단하여 내부 수술을 완벽하게 보호하며, 항산화 성분이 풍부해 외부 자극에 강하고 복원력이 우수한 특징이 있습니다.", 
+                    jp: "一般的な蓮よりも花びらが厚く丈夫で、内部のしべをしっかりと保護します。抗酸化成分を豊富に含み、環境のストレスに強い耐久性を持っています。" 
+                } 
+            },
+            INTP: { th: "บัวนางกวัก", en: "Nang Kwak Lily", kr: "낭곽 수련", jp: "ナンクワク", e: "🧤", p: 8.5, best: "ENTJ", worst: "ESFJ", 
+                f: { 
+                    th: "เกิดจากการกลายพันธุ์ของกลีบเลี้ยง (Sepals) ที่ขยายยาวขึ้นจนดูเหมือนมือ สื่อถึงความสามารถในการปรับตัวเชิงวิวัฒนาการที่แปลกใหม่เพื่อดึงดูดแมลงผสมเกสร", 
+                    en: "Evolutionary mutation caused its sepals to extend, looking like beckoning hands. This unique adaptation enhances its ability to attract specific pollinators.", 
+                    kr: "꽃받침이 길게 뻗어 나오는 독특한 변이를 거쳐 탄생한 품종으로, 수정을 돕는 곤충을 유혹하기 위해 스스로의 형태를 창의적으로 진화시킨 결과물입니다.", 
+                    jp: "ガクが長く伸びるという独特の突然変異を持ち、受粉を助ける昆虫を引き寄せるために進化した、独創的で合理的な形態が特徴です。" 
+                } 
+            },
+            ENTP: { th: "บัวผันสีทอง", en: "Yellow Hybrid Lily", kr: "황금 하이브리드 수련", jp: "黄金のハイブリッド睡蓮", e: "☀️", p: 7.3, best: "INTJ", worst: "ISFJ", 
+                f: { 
+                    th: "เป็นการผสมข้ามสายพันธุ์ระหว่างบัวเขตอบอุ่นและเขตร้อน (Intersubgeneric) เพื่อสร้างเม็ดสีเหลืองที่หาได้ยากในธรรมชาติ สื่อถึงความก้าวหน้าทางวิชาการและการทดลอง", 
+                    en: "An 'intersubgeneric' hybrid crossing temperate and tropical lilies to achieve rare yellow pigments, representing a breakthrough in botanical science and experimentation.", 
+                    kr: "온대성 수련과 열대성 수련의 이종 교배를 통해 자연에서 희귀한 노란 색소를 구현해낸 품종으로, 식물학적 도전과 진보를 상징합니다.", 
+                    jp: "温帯睡蓮と熱帯睡蓮を掛け合わせた「亜属間交配」により、自然界では珍しい黄色を実現した、植物学の実験と進歩の象徴です。" 
+                } 
+            },
+            ISFP: { th: "บัวเข็มขาว", en: "Pygmy White Lily", kr: "하얀 애기 수련", jp: "ヒツジグサ (白)", e: "🌿", p: 6.2, best: "ENFJ", worst: "ENTJ", 
+                f: { 
+                    th: "เป็นพืชสะเทินน้ำสะเทินบกขนาดจิ๋วที่ต้องการความสมดุลของค่า pH ในน้ำสูงมาก มีความประณีตในการดูดซับสารอาหารและสามารถเติบโตได้แม้ในพื้นที่จำกัดอย่างในอ่างเล็กๆ", 
+                    en: "A tiny aquatic plant sensitive to pH balance. It is highly efficient at absorbing nutrients and can thrive beautifully even in very confined habitats like small pots.", 
+                    kr: "수질(pH) 변화에 매우 민감한 작은 식물로, 적은 양의 양분으로도 효율적으로 성장하며 좁은 공간에서도 자신만의 아름다움을 완성하는 섬세한 생태를 가집니다.", 
+                    jp: "水質（pH）の変化に非常に敏感な小型植物で、限られた栄養と空間を最大限に活かして美しく咲く、繊細で効率的な生態を持っています。" 
+                } 
+            },
+            ISTP: { th: "บัวเผื่อน", en: "Wild Blue Lily", kr: "야생 수련", jp: "野生の睡蓮", e: "🌊", p: 5.5, best: "ESTJ", worst: "ENFJ", 
+                f: { 
+                    th: "เป็นบัวป่าที่มีระบบรากที่แข็งแรงมากและกระจายตัวได้ไกล (Rhizomes) สามารถอยู่รอดได้ในสภาพน้ำที่ผันผวนและตื้นเขิน เป็นต้นแบบทางพันธุกรรมที่ทนทานต่อโรคสูง", 
+                    en: "A wild species with a robust rhizome system that spreads efficiently. It survives fluctuating water levels and shallow depths with high resistance to diseases.", 
+                    kr: "뿌리줄기(근경)가 매우 튼튼하고 넓게 퍼지는 특징이 있어, 수위 변화가 심한 야생에서도 잘 견디며 질병에 대한 자연 면역력이 매우 높은 강인한 품종입니다.", 
+                    jp: "地下茎（根茎）が非常に丈夫で繁殖力が高く、水位が変動する厳しい環境でも自生できる、病害虫への強い耐性を持つ野生種です。" 
+                } 
+            },
+            ENFJ: { th: "บัวหลวงปัทมา", en: "Red Padma", kr: "붉은 파드마", jp: "紅蓮 (パドマ)", e: "❤️", p: 4.8, best: "INFP", worst: "ISTP", 
+                f: { 
+                    th: "มีระดับเม็ดสีแอนโทไซยานิน (Anthocyanin) สูงในกลีบดอก ซึ่งช่วยในการดูดซับรังสี UV และมีโครงสร้างดอกที่สมมาตรแบบสมบูรณ์ ช่วยให้ผึ้งเข้าถึงเกสรได้ง่ายจากทุกทิศทาง", 
+                    en: "Rich in anthocyanins for UV protection. Its perfectly symmetrical structure acts as a beacon for pollinators, facilitating access from all directions.", 
+                    kr: "꽃잎에 안토시아닌 색소가 풍부해 자외선으로부터 자신을 보호하며, 완벽한 대칭 구조를 통해 모든 방향에서 벌들이 쉽게 접근할 수 있도록 돕는 사회적 매력을 가집니다.", 
+                    jp: "アントシアニンを豊富に含み、紫外線から身を守るとともに、完全な対称構造を持つことで、あらゆる方向から受粉を助ける蜂を誘い込みます。" 
+                } 
+            },
+            ENTJ: { th: "บัวจักรพรรดิแดง", en: "Red Emperor Lily", kr: "레드 엠퍼러 수련", jp: "レッド・エンペラー", e: "👑", p: 3.9, best: "INTP", worst: "ISFP", 
+                f: { 
+                    th: "ก้านดอกประกอบด้วยเนื้อเยื่อลมอัดแน่น (Aerenchyma) ทำให้ก้านดอกแข็งและตั้งตรงพ้นน้ำได้สูงกว่าบัวอื่น เพื่อประกาศอาณาเขตและรับแสงแดดได้เต็มที่ที่สุด", 
+                    en: "Stalks are reinforced with dense aerenchyma (air tissue), allowing them to stand rigid and taller than other lilies to dominate light access and visibility.", 
+                    kr: "줄기 내부의 공기층(통기조직)이 매우 밀도 있게 구성되어 다른 수련보다 곧고 높게 솟아오르며, 빛을 독점하고 존재감을 드러내는 구조적 강점을 가집니다.", 
+                    jp: "茎の内部の通気組織が非常に発達しており、他の睡蓮よりも真っ直ぐ高く伸びることで、光を最大限に浴びるための戦略的な構造を持っています。" 
+                } 
+            },
+            ESFP: { th: "บัวสวรรค์สีชมพู", en: "Heavenly Pink Lily", kr: "헤븐리 핑크 수련", jp: "ヘブンリー・ピンク", e: "💃", p: 2.1, best: "ISFJ", worst: "INTJ", 
+                f: { 
+                    th: "เป็นสายพันธุ์ที่ผลิตออกซิเจนในน้ำได้สูงและมีการสังเคราะห์แสงที่รวดเร็ว ทำให้ดอกบานซ้ำได้บ่อยครั้งในหนึ่งฤดูกาล สื่อถึงพลังงานที่มีชีวิตชีวาและการตอบสนองต่อสิ่งแวดล้อม", 
+                    en: "Produces high oxygen levels and photosynthesizes rapidly, allowing for frequent re-blooming within a single season, showcasing high environmental responsiveness.", 
+                    kr: "광합성 효율이 매우 높아 산소 발생량이 많으며, 한 시즌에 수차례 반복해서 꽃을 피워내는 지치지 않는 에너지를 가진 품종입니다.", 
+                    jp: "光合成の効率が非常に高く、水中に多くの酸素を供給します。一シーズンに何度も繰り返し花を咲かせる、生命力に満ちた反応性の高い品種です。" 
+                } 
+            },
+            ESTP: { th: "บัวสายแดง", en: "Red Night Lily", kr: "레드 나이트 수련", jp: "赤花睡蓮", e: "🔥", p: 1.8, best: "ISFP", worst: "INFJ", 
+                f: { 
+                    th: "มีกลไกทางความร้อน (Thermogenesis) ในดอกที่สามารถสร้างอุณหภูมิให้สูงกว่าอากาศรอบข้างเล็กน้อยในตอนกลางคืน เพื่อช่วยกระจายกลิ่นหอมและกระตุ้นการทำงานของแมลง", 
+                    en: "Features 'thermogenesis'—the ability to generate heat within the bloom at night to better disperse its scent and stimulate nocturnal insect activity.", 
+                    kr: "밤에 꽃 내부의 온도를 주변보다 높게 유지하는 '발열 효과'를 통해 향기를 널리 퍼뜨리고 곤충의 활동을 유도하는 능동적이고 열정적인 생태를 가집니다.", 
+                    jp: "夜間に花内部の温度を上げる「発熱性」を持ち、香りを効率よく拡散させて夜行性の昆虫を誘い出すという、能動的で刺激的な性質を持っています。" 
+                } 
+            },
+            ESFJ: { th: "บัวบานเย็น", en: "Magenta Community Lily", kr: "진분홍 공동체 수련", jp: "マゼンタ睡蓮", e: "🎀", p: 0.9, best: "ISFJ", worst: "INTP", 
+                f: { 
+                    th: "มีระบบไหลเวียนน้ำและสารอาหารระหว่างกอที่ช่วยสนับสนุนการเจริญเติบโตของบัวต้นรอบข้าง ทำให้มักพบขึ้นรวมกันเป็นทุ่งบัวที่แน่นหนาและสวยงาม", 
+                    en: "Possesses a nutrient-sharing network among clusters that supports the growth of neighboring lilies, often creating dense and beautiful aquatic communities.", 
+                    kr: "군락 내에서 영양분과 수분을 효율적으로 공유하며 주변 수련들의 성장을 돕는 상생 네트워크를 형성해, 함께 모여 필 때 가장 건강하게 자랍니다.", 
+                    jp: "群生した個体間で栄養を共有し、周囲の株の成長を助け合うネットワークを持っており、集団で咲くことで互いの健康を維持する性質があります。" 
+                } 
+            },
+            ESTJ: { th: "บัวเหล็ก (Hardy Lily)", en: "Hardy Steel Lily", kr: "강철 수련", jp: "耐寒性睡蓮", e: "🛡️", p: 0.4, best: "ISTJ", worst: "INFP", 
+                f: { 
+                    th: "มีหัว (Tubers) ที่สะสมแป้งไว้ปริมาณมหาศาลเพื่อเป็นพลังงานสำรอง และมีชั้นคิวทิน (Cutin) บนผิวใบที่หนาเป็นพิเศษ เพื่อป้องกันการระเหยน้ำและทนต่อพายุฝน", 
+                    en: "Tuberous roots store massive amounts of starch for energy reserves, with an extra-thick cutin layer on leaves to prevent water loss and resist harsh storms.", 
+                    kr: "덩이줄기에 엄청난 양의 전분을 저장해 비상 에너지를 확보하며, 잎 표면의 큐티클층이 매우 두꺼워 수분 증발을 막고 거친 비바람도 완벽하게 견뎌냅니다.", 
+                    jp: "塊茎に大量のでんぷんを蓄えて予備エネルギーとし、葉の表面のクチクラ層を厚くすることで水分の蒸発を防ぎ、嵐にも耐える堅実な構造を持っています。" 
+                } 
+            }
+        };
+
+        const translations = {
+            th: { title: "หากฉันเกิดเป็นดอกบัว", sub: "ตอบคำถาม 10 ข้อ เพื่อค้นหาดอกบัวของคุณ", start: "เริ่มการเดินทาง", live: "ผู้ใช้งานขณะนี้", rank: "อันดับบัว (MBTI)", soul: "คู่แท้", worst: "ควรเว้นระยะ", home: "🏠 กลับหน้าแรก", save: "📸 บันทึกภาพ", fact: "เกร็ดความรู้ทางพฤกษศาสตร์", nameHint: "กรอกชื่อของคุณ", defaultUser: "นักเดินทาง" },
+            en: { title: "If I Bloom as a Lotus", sub: "Answer 10 questions to find your lotus", start: "Start Journey", live: "Live Users", rank: "Lotus Rank (MBTI)", soul: "Soulmate", worst: "Distance", home: "🏠 Home", save: "📸 Save", fact: "Botanical Knowledge", nameHint: "Enter your name", defaultUser: "Traveler" },
+            kr: { title: "내가 연꽃으로 피어난다면", sub: "10개의 질문에 답하고 당신의 연꽃을 찾아보세요", start: "테스트 시작", live: "현재 사용자", rank: "인기 순위 (MBTI)", soul: "영혼의 단짝", worst: "거리두기", home: "🏠 홈으로", save: "📸 저장", fact: "식물학적 지식", nameHint: "이름을 입력하세요", defaultUser: "여행자" },
+            jp: { title: "もしも私が蓮の花なら", sub: "10個の質問に答えて、あなたの蓮の花を見つけましょう", start: "診断開始", live: "ユーザー数", rank: "蓮ランキング (MBTI)", soul: "ソウルメイト", worst: "距離が必要", home: "🏠 ホーム", save: "📸 保存", fact: "植物学の豆知識", nameHint: "名前を入力してください", defaultUser: "旅人" }
+        };
+
+        const qData = {
+            th: [
+                {q:"เมื่ออยู่ในสระน้ำ คุณชอบอยู่ตรงไหน?", a:"มุมที่สงบเงียบคนเดียว", b:"กลางสระที่ได้คุยกับบัวดอกอื่น", v:["I","E"]},
+                {q:"คุณมองสายน้ำที่ไหลผ่านอย่างไร?", a:"เห็นความเป็นไปได้และจินตนาการ", b:"เห็นความจริงที่จับต้องได้", v:["N","S"]},
+                {q:"เมื่อมีพายุพัดผ่าน คุณจะ...", a:"วิเคราะห์ทิศทางลมเพื่อรับมือ", b:"ห่วงใยดอกไม้อื่นๆ รอบตัว", v:["T","F"]},
+                {q:"การเบ่งบานของคุณเป็นแบบไหน?", a:"บานตามกำหนดเวลาที่วางไว้", b:"บานเมื่อรู้สึกว่าถึงเวลาที่ใช่", v:["J","P"]},
+                {q:"ถ้ามีคนมาเด็ดกลีบบัวข้างๆ...", a:"หาเหตุผลว่าเขาทำไปทำไม", b:"รู้สึกเจ็บปวดแทนเพื่อนบัว", v:["T","F"]},
+                {q:"คุณได้พลังงานจากอะไร?", a:"การได้อยู่คนเดียวในคืนที่เงียบ", b:"การได้อาบแดดพร้อมกับเพื่อนๆ", v:["I","E"]},
+                {q:"คุณตัดสินใจเรื่องสำคัญด้วย?", a:"ความถูกต้องและเหตุผล", b:"ความรู้สึกและผลกระทบต่อผู้อื่น", v:["T","F"]},
+                {q:"แผนในวันหยุดของคุณคือ?", a:"กำหนดล่วงหน้าชัดเจน", b:"ปล่อยไปตามอารมณ์ตอนนั้น", v:["J","P"]},
+                {q:"ชอบคุยเรื่องแบบไหน?", a:"เรื่องอนาคตและความหมาย", b:"เรื่องที่เกิดขึ้นจริงในปัจจุบัน", v:["N","S"]},
+                {q:"เมื่อต้องย้ายไปสระใหม่ๆ?", a:"สำรวจรอบๆ อย่างระมัดระวัง", b:"ทักทายบัวเจ้าถิ่นทันที", v:["I","E"]}
+            ],
+            en: [
+                {q:"In the pond, where are you?", a:"A quiet corner alone", b:"Center with others", v:["I","E"]},
+                {q:"How do you see the water?", a:"Possibilities/Imagination", b:"Concrete facts", v:["N","S"]},
+                {q:"During a storm, you...", a:"Analyze the situation", b:"Worry about others", v:["T","F"]},
+                {q:"Your blooming style?", a:"Scheduled and planned", b:"When it feels right", v:["J","P"]},
+                {q:"A petal is picked nearby...", a:"Wonder why they did it", b:"Feel their pain", v:["T","F"]},
+                {q:"You recharge by...", a:"Quiet solitude", b:"Socializing in the sun", v:["I","E"]},
+                {q:"Big decisions based on?", a:"Logic and truth", b:"Harmony and feelings", v:["T","F"]},
+                {q:"Weekend plans?", a:"Structured", b:"Spontaneous", v:["J","P"]},
+                {q:"Conversation topic?", a:"Future and meaning", b:"Concrete facts", v:["N","S"]},
+                {q:"Entering a new pond?", a:"Observe first", b:"Say hello immediately", v:["I","E"]}
+            ],
+            kr: [
+                {q:"연못에서 당신은 어디에 있나요?", a:"조용한 구석에 혼자", b:"중앙에서 다른 꽃들과", v:["I","E"]},
+                {q:"흐르는 물을 볼 때?", a:"가능성과 상상력", b:"구체적인 사실", v:["N","S"]},
+                {q:"폭풍이 불어올 때?", a:"상황을 분석한다", b:"다른 꽃들을 걱정한다", v:["T","F"]},
+                {q:"개화 스타일은?", a:"정해진 계획대로", b:"느낌이 올 때", v:["J","P"]},
+                {q:"옆의 꽃잎이 꺾인다면?", a:"이유를 생각한다", b:"함께 아픔을 느낀다", v:["T","F"]},
+                {q:"에너지 충전 방법?", a:"혼자만의 고요한 시간", b:"친구들과 어울리기", v:["I","E"]},
+                {q:"결정의 기준은?", a:"논리와 진실", b:"조화와 감정", v:["T","F"]},
+                {q:"주말 계획은?", a:"철저하게 계획함", b:"그때그때 다름", v:["J","P"]},
+                {q:"선호하는 대화 주제?", a:"미래와 의미", b:"현실적인 이야기", v:["N","S"]},
+                {q:"새로운 연못에 가면?", a:"신중히 살핀다", b:"먼저 인사한다", v:["I","E"]}
+            ],
+            jp: [
+                {q:"池の中でどこにいますか？", a:"静かな隅で一人で", b:"中央で皆と交流", v:["I","E"]},
+                {q:"流れる水をどう見ますか？", a:"可能性と想像力", b:"具体的な事実", v:["N","S"]},
+                {q:"嵐が来た時、あなたは？", a:"状況を分析する", b:"周りの花を心配する", v:["T","F"]},
+                {q:"開花のスタイルは？", a:"予定通りに咲く", b:"時が来たら咲く", v:["J","P"]},
+                {q:"隣の花が摘まれたら？", a:"理由を考える", b:"仲間の痛みを感じる", v:["T","F"]},
+                {q:"エネルギーの源は？", a:"静かな独り時間", b:"太陽の下で交流", v:["I","E"]},
+                {q:"決断の基準は？", a:"論理と真実", b:"調和と感情", v:["T","F"]},
+                {q:"休日の予定は？", a:"事前に決めておく", b:"その時の気分で", v:["J","P"]},
+                {q:"好きな話題は？", a:"未来と意味", b:"現実的な出来事", v:["N","S"]},
+                {q:"新しい池に入ったら？", a:"慎重に様子を見る", b:"すぐに挨拶する", v:["I","E"]}
+            ]
+        };
+
+        function update() {
+            const t = translations[lang];
+            document.getElementById('main-title').innerText = t.title;
+            document.getElementById('sub-text').innerText = t.sub;
+            document.getElementById('start-btn').innerText = t.start;
+            document.getElementById('user-name').placeholder = t.nameHint;
+            document.getElementById('h-live').innerText = t.live;
+            document.getElementById('h-rank').innerText = t.rank;
+            document.getElementById('label-soul').innerText = t.soul;
+            document.getElementById('label-worst').innerText = t.worst;
+            document.getElementById('label-fact').innerText = t.fact;
+            document.getElementById('home-btn').innerText = t.home;
+            document.getElementById('save-btn').innerText = t.save;
+            if (step >= 1 && step <= 10) showQ(true);
+            if (step === 11) renderResult();
+            renderRank();
+        }
+
+        function setLang(l) { lang = l; update(); }
+        function toggleTheme() { document.body.setAttribute('data-theme', document.body.getAttribute('data-theme')==='light'?'dark':'light'); }
+
+        function renderRank() {
+            let html = '';
+            Object.keys(lotusData).sort((a,b) => lotusData[b].p - lotusData[a].p).forEach((k, i) => {
+                const itm = lotusData[k];
+                html += `<div class="rank-item"><div class="rank-info"><span>${i+1}. ${itm.e} ${itm[lang]} <b>(${k})</b></span><span>${itm.p.toFixed(1)}%</span></div>
+                <div class="bar-bg"><div class="bar-fill" style="width:${itm.p}%"></div></div></div>`;
+            });
+            document.getElementById('rank-content').innerHTML = html;
+        }
+
+        function start() {
+            uName = document.getElementById('user-name').value.trim() || translations[lang].defaultUser;
+            step = 1; history = [];
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('back-btn').classList.remove('hidden');
+            showQ();
+        }
+
+        function showQ(noAnim = false) {
+            const q = qData[lang][step-1];
+            const quizBox = document.getElementById('quiz-screen');
+            if (!noAnim) {
+                quizBox.classList.remove('fade');
+                void quizBox.offsetWidth; 
+                quizBox.classList.add('fade');
+            }
+            document.getElementById('pg').innerHTML = `🌱 ${step} / 10`;
+            document.getElementById('qt').innerText = q.q;
+            document.getElementById('opts').innerHTML = `
+                <button class="option-btn" onclick="sel('${q.v[0]}')">${q.a}</button>
+                <button class="option-btn" onclick="sel('${q.v[1]}')">${q.b}</button>`;
+            if (step === 1) document.getElementById('back-btn').style.opacity = '0';
+            else document.getElementById('back-btn').style.opacity = '1';
+        }
+
+        function sel(v) {
+            history.push(v);
+            if(step < 10) { step++; showQ(); } else { finish(); }
+        }
+
+        function goBack() {
+            if (step > 1) {
+                history.pop();
+                step--;
+                showQ();
+            }
+        }
+
+        function finish() {
+            step = 11;
+            document.getElementById('back-btn').classList.add('hidden');
+            let score = { E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0 };
+            history.forEach(v => score[v]++);
+            currentMBTI = (score.E>=score.I?'E':'I')+(score.N>=score.S?'N':'S')+(score.F>=score.T?'F':'T')+(score.J>=score.P?'J':'P');
+            lotusData[currentMBTI].p += 0.3;
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('result-screen').classList.add('fade');
+            renderResult();
+            renderRank();
+        }
+
+        function renderResult() {
+            const r = lotusData[currentMBTI], s = lotusData[r.best], w = lotusData[r.worst];
+            document.getElementById('res-user').innerText = `✦ ${uName} ✦`;
+            document.getElementById('res-mbti').innerText = currentMBTI;
+            document.getElementById('res-name').innerText = r[lang];
+            document.getElementById('res-emo').innerText = r.e;
+            document.getElementById('res-fact').innerText = r.f[lang];
+            document.getElementById('soul-emo').innerText = s.e;
+            document.getElementById('soul-name').innerText = `${s[lang]} (${r.best})`;
+            document.getElementById('val-worst').innerText = `${w.e} ${w[lang]} (${r.worst})`;
+        }
+
+        function goHome() { 
+            step = 0;
+            document.getElementById('back-btn').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden'); 
+            document.getElementById('start-screen').classList.remove('hidden'); 
+            document.getElementById('user-name').value = '';
+        }
+
+        function save() { 
+            const btn = document.getElementById('save-btn');
+            const originalText = btn.innerText;
+            btn.innerText = "...";
+            html2canvas(document.getElementById('capture'), { 
+                backgroundColor: document.body.getAttribute('data-theme') === 'dark' ? '#0f172a' : '#fdf2f8',
+                scale: 2 
+            }).then(c => { 
+                const a = document.createElement('a');
+                a.download = `lotus-${uName}-${currentMBTI}.png`;
+                a.href = c.toDataURL();
+                a.click();
+                btn.innerText = originalText;
+            }); 
+        }
+        window.onload = update;
+    </script>
+</body>
+</html>
